@@ -32,6 +32,18 @@ const NICK_MAX = 20;
 const ADMIN_ID_RE = /^[A-Za-z0-9가-힣_.-]{2,20}$/;
 const ACTIVE = new Set(['pending', 'approved']); // 중복 검사 대상 상태
 
+/* 기본 관리자: 처음 실행할 때 비밀번호 0000으로 한꺼번에 등록 (로그인 후 각자 바꾸기)
+   public/app.js의 DEFAULT_ADMINS와 같이 고쳐 주세요. */
+const DEFAULT_ADMINS = [
+  'caf', 'eugene', 'anton', 'giselle', 'justin', 'choie', 'van', 'aaron', 'garden', 'ralph',
+  'woody', 'ford', 'leif', 'bennett', 'owen', 'wendy', 'lumi', 'leto', 'milo', 'seora',
+  'benhur', 'jonny', 'steve', 'liam', 'jay', 'cloud', 'xenon', 'won', 'chris', 'stone',
+  'jimi', 'sangyeong', 'david', 'pepsi', 'eric', 'jerry', 'ore', 'damian', 'sally',
+];
+const DEFAULT_ADMIN_PW = '0000';
+const OLD_DEFAULT_PW = '0127'; // 예전 기본 비밀번호: 아직 그대로면 0000으로 맞춤
+const SEED_VERSION = 2;
+
 const nowIso = () => new Date().toISOString();
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -64,11 +76,28 @@ function loadDb() {
   if (!Array.isArray(db.requests)) db.requests = [];
   if (!Array.isArray(db.admins)) db.admins = [];
   if (!Array.isArray(db.logs)) db.logs = [];
-  if (db.admins.length === 0) {
-    db.admins.push({ id: 'bennett', nickname: '', ...hashPassword('0127'), createdAt: nowIso(), createdBy: 'system' });
-  }
+  seedAdmins();
   for (const a of db.admins) if (typeof a.nickname !== 'string') a.nickname = '';
   saveDb();
+}
+
+/** 기본 관리자 등록: 처음 실행했거나 목록이 바뀐 뒤 한 번만. 이미 있는 아이디는 건드리지 않음 */
+function seedAdmins() {
+  if (db.admins.length && (db.seedVersion || 0) >= SEED_VERSION) return;
+  let added = 0;
+  let reset = 0;
+  for (const id of DEFAULT_ADMINS) {
+    const a = findAdmin(id);
+    if (!a) {
+      db.admins.push({ id, nickname: '', ...hashPassword(DEFAULT_ADMIN_PW), createdAt: nowIso(), createdBy: 'system' });
+      added += 1;
+    } else if (passwordMatches(OLD_DEFAULT_PW, a)) {
+      Object.assign(a, hashPassword(DEFAULT_ADMIN_PW));
+      reset += 1;
+    }
+  }
+  db.seedVersion = SEED_VERSION;
+  if (added || reset) log(`기본 관리자 등록  추가 ${added}명, 비밀번호 0000으로 변경 ${reset}명`);
 }
 
 function saveDb() {

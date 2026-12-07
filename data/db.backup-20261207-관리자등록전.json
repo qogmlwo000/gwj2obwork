@@ -1,0 +1,49 @@
+{
+  "requests": [
+    {
+      "id": "1f563a8e-ac46-4e1c-8782-d587ab8e33a0",
+      "team": "A",
+      "name": "김아무개",
+      "type": "C",
+      "sub": null,
+      "dates": [
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10"
+      ],
+      "reason": "개인 사정",
+      "status": "rejected",
+      "createdAt": "2026-12-07T00:06:11.597Z",
+      "processedBy": "bennett",
+      "processedAt": "2026-12-07T00:06:53.277Z",
+      "note": "반려"
+    },
+    {
+      "id": "8744e84c-f7a6-49c3-bba8-f46f4e2aa6b9",
+      "team": "A",
+      "name": "김아무개",
+      "type": "A",
+      "sub": "연차",
+      "dates": [
+        "2026-12-07"
+      ],
+      "reason": "개인 사정에 의한 휴가",
+      "status": "pending",
+      "createdAt": "2026-12-07T00:09:29.253Z",
+      "processedBy": null,
+      "processedAt": null,
+      "note": ""
+    }
+  ],
+  "admins": [
+    {
+      "id": "bennett",
+      "salt": "2b329120a53b56edcf0771dec572b8a7",
+      "hash": "7dee7df35ca409dd179245b562e6099c184355fa7e7421cd7750e91e6bc14f61",
+      "createdAt": "2026-12-07T00:01:45.009Z",
+      "createdBy": "system",
+      "nickname": ""
+    }
+  ],
+  "logs": []
+}

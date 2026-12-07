@@ -34,6 +34,16 @@
   const NICK_MAX = 20;
   const POLL_MS = 15000;
   const ADMIN_ID_RE = /^[A-Za-z0-9가-힣_.-]{2,20}$/;
+  /* 기본 관리자 (server.js의 DEFAULT_ADMINS와 같이 고치기). 비밀번호는 모두 0000 */
+  const DEFAULT_ADMINS = [
+    'caf', 'eugene', 'anton', 'giselle', 'justin', 'choie', 'van', 'aaron', 'garden', 'ralph',
+    'woody', 'ford', 'leif', 'bennett', 'owen', 'wendy', 'lumi', 'leto', 'milo', 'seora',
+    'benhur', 'jonny', 'steve', 'liam', 'jay', 'cloud', 'xenon', 'won', 'chris', 'stone',
+    'jimi', 'sangyeong', 'david', 'pepsi', 'eric', 'jerry', 'ore', 'damian', 'sally',
+  ];
+  const DEFAULT_ADMIN_PW = '0000';
+  const OLD_DEFAULT_PW = '0127';
+  const SEED_VERSION = 2;
 
   /* ---------------- 공통 도구 ---------------- */
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -340,11 +350,20 @@
       const a = db.admins.find((x) => x.id === id);
       return { id, name: a ? a.nickname || '' : '' };
     },
-    /** 관리자가 한 명도 없으면(처음 열었거나 저장 내용이 지워졌을 때) 기본 관리자를 다시 만듦 */
+    /** 기본 관리자 등록: 처음 열었거나, 저장 내용이 지워졌거나, 목록이 바뀐 뒤 한 번만 (있는 아이디는 그대로) */
     async ensureAdmin(db = this.read()) {
-      if (db.admins.length) return db;
-      const salt = rid();
-      db.admins.push({ id: 'bennett', nickname: '', salt, hash: await this.hash(salt, '0127'), createdAt: nowIso(), createdBy: 'system' });
+      if (db.admins.length && (db.seedVersion || 0) >= SEED_VERSION) return db;
+      for (const id of DEFAULT_ADMINS) {
+        const a = this.find(db, id);
+        if (!a) {
+          const salt = rid();
+          db.admins.push({ id, nickname: '', salt, hash: await this.hash(salt, DEFAULT_ADMIN_PW), createdAt: nowIso(), createdBy: 'system' });
+        } else if (a.hash === await this.hash(a.salt, OLD_DEFAULT_PW)) {
+          a.salt = rid();
+          a.hash = await this.hash(a.salt, DEFAULT_ADMIN_PW);
+        }
+      }
+      db.seedVersion = SEED_VERSION;
       this.write(db);
       return db;
     },
